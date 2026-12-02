@@ -109,60 +109,141 @@
     document.getElementsByTagName("head")[0].appendChild(styleElement);
   }
 
-  function copyComputedStyles(source, target, savedStyles) {
+  var visualProperties = [
+    "background-color", "background-image", "background-position", "background-repeat", "background-size",
+    "border-top-color", "border-top-style", "border-top-width",
+    "border-right-color", "border-right-style", "border-right-width",
+    "border-bottom-color", "border-bottom-style", "border-bottom-width",
+    "border-left-color", "border-left-style", "border-left-width",
+    "border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius",
+    "box-shadow", "color", "cursor", "font-family", "font-size", "font-style", "font-weight",
+    "letter-spacing", "line-height", "opacity", "outline-color", "outline-offset", "outline-style",
+    "outline-width", "text-align", "text-decoration-color", "text-decoration-line", "text-decoration-style",
+    "text-shadow", "text-transform", "-webkit-text-fill-color"
+  ];
+  var fallbackStates = [];
+
+  function copyVisualStyles(source, target) {
     var computedStyle = window.getComputedStyle(source);
-    target.style.cssText = "";
-    for (var styleIndex = 0; styleIndex < computedStyle.length; styleIndex++) {
-      var property = computedStyle.item(styleIndex);
-      if (property !== "display") {
-        target.style.setProperty(property, computedStyle.getPropertyValue(property));
-      }
+    for (var propertyIndex = 0; propertyIndex < visualProperties.length; propertyIndex++) {
+      var property = visualProperties[propertyIndex];
+      var value = computedStyle.getPropertyValue(property);
+      if (value) target.style.setProperty(property, value);
     }
-    savedStyles.push({ element: target, cssText: target.style.cssText });
 
     for (var childIndex = 0; childIndex < source.children.length && childIndex < target.children.length; childIndex++) {
-      copyComputedStyles(source.children[childIndex], target.children[childIndex], savedStyles);
+      copyVisualStyles(source.children[childIndex], target.children[childIndex]);
     }
   }
 
-  for (var fallbackGroupIndex = 0; fallbackGroupIndex < itemGroups.length; fallbackGroupIndex++) {
-    var fallbackGroup = itemGroups[fallbackGroupIndex];
-    var sourceIds = fallbackGroup.originals[fallbackGroup.originals.length - 1];
-    var sourceElements = [];
-    for (var sourceIndex = 0; sourceIndex < sourceIds.length; sourceIndex++) {
-      sourceElements.push(document.getElementById(sourceIds[sourceIndex]));
+  function isHovered(element) {
+    var matches = element.matches || element.msMatchesSelector;
+    if (!matches) return false;
+    try {
+      return matches.call(element, ":hover");
+    } catch (error) {
+      return false;
     }
-    if (sourceElements.indexOf(null) !== -1) continue;
+  }
 
-    for (var fallbackAdditionIndex = 0; fallbackAdditionIndex < fallbackGroup.additions.length; fallbackAdditionIndex++) {
-      var additionIds = fallbackGroup.additions[fallbackAdditionIndex];
-      var targetElements = [];
-      for (var targetIndex = 0; targetIndex < additionIds.length; targetIndex++) {
-        targetElements.push(document.getElementById(additionIds[targetIndex]));
-      }
-      if (targetElements.indexOf(null) !== -1) continue;
-
-      var savedStyles = [];
-      for (var elementIndex = 0; elementIndex < sourceElements.length; elementIndex++) {
-        copyComputedStyles(sourceElements[elementIndex], targetElements[elementIndex], savedStyles);
-      }
-
-      (function (originalIds, newIds, elements, styles) {
-        var link = elements[1];
-        function showMatchingState() {
-          for (var index = 0; index < styles.length; index++) styles[index].element.style.cssText = "";
-          for (var idIndex = 0; idIndex < elements.length; idIndex++) elements[idIndex].id = originalIds[idIndex];
-        }
-        function restoreDefaultState() {
-          if (document.activeElement === link || link.matches(":hover")) return;
-          for (var idIndex = 0; idIndex < elements.length; idIndex++) elements[idIndex].id = newIds[idIndex];
-          for (var index = 0; index < styles.length; index++) styles[index].element.style.cssText = styles[index].cssText;
-        }
-        link.addEventListener("mouseenter", showMatchingState);
-        link.addEventListener("mouseleave", restoreDefaultState);
-        link.addEventListener("focus", showMatchingState);
-        link.addEventListener("blur", restoreDefaultState);
-      })(sourceIds, additionIds, targetElements, savedStyles);
+  function showMatchingState(state) {
+    if (!state.elements || state.isMatching) return;
+    for (var index = 0; index < state.elements.length; index++) {
+      state.elements[index].style.cssText = state.baseStyles[index];
+      state.elements[index].id = state.originalIds[index];
     }
+    state.isMatching = true;
+  }
+
+  function restoreDefaultState(state, force) {
+    if (!state.elements || !state.isMatching) return;
+    if (!force && (document.activeElement === state.link || isHovered(state.link))) return;
+    for (var index = 0; index < state.elements.length; index++) {
+      state.elements[index].id = state.newIds[index];
+      state.elements[index].style.cssText = state.defaultStyles[index];
+    }
+    state.isMatching = false;
+  }
+
+  function getFallbackState(link) {
+    if (link.productsMenuFallbackState) return link.productsMenuFallbackState;
+
+    var state = { link: link, elements: null, isMatching: false };
+    link.productsMenuFallbackState = state;
+    fallbackStates.push(state);
+    link.addEventListener("mouseenter", function () { showMatchingState(state); });
+    link.addEventListener("mouseleave", function () { restoreDefaultState(state, false); });
+    link.addEventListener("focus", function () { showMatchingState(state); });
+    link.addEventListener("blur", function () { restoreDefaultState(state, false); });
+    return state;
+  }
+
+  function syncFallbackStyles() {
+    for (var groupIndex = 0; groupIndex < itemGroups.length; groupIndex++) {
+      var group = itemGroups[groupIndex];
+      var originalIds = group.originals[group.originals.length - 1];
+      var sourceElements = [];
+      for (var sourceIndex = 0; sourceIndex < originalIds.length; sourceIndex++) {
+        sourceElements.push(document.getElementById(originalIds[sourceIndex]));
+      }
+      if (sourceElements.indexOf(null) !== -1) continue;
+
+      for (var additionIndex = 0; additionIndex < group.additions.length; additionIndex++) {
+        var newIds = group.additions[additionIndex];
+        var targetElements = [];
+        for (var targetIndex = 0; targetIndex < newIds.length; targetIndex++) {
+          targetElements.push(document.getElementById(newIds[targetIndex]));
+        }
+        if (targetElements.indexOf(null) !== -1) continue;
+
+        var state = getFallbackState(targetElements[1]);
+        restoreDefaultState(state, true);
+        state.originalIds = originalIds;
+        state.newIds = newIds;
+        state.elements = targetElements;
+        state.baseStyles = [];
+        state.defaultStyles = [];
+
+        for (var elementIndex = 0; elementIndex < targetElements.length; elementIndex++) {
+          var target = targetElements[elementIndex];
+          if (typeof target.productsMenuBaseStyle === "undefined") target.productsMenuBaseStyle = target.style.cssText;
+          target.style.cssText = target.productsMenuBaseStyle;
+          state.baseStyles.push(target.productsMenuBaseStyle);
+          copyVisualStyles(sourceElements[elementIndex], target);
+          state.defaultStyles.push(target.style.cssText);
+        }
+
+        if (document.activeElement === state.link || isHovered(state.link)) showMatchingState(state);
+      }
+    }
+  }
+
+  var syncScheduled = false;
+  function scheduleFallbackSync() {
+    if (syncScheduled) return;
+    syncScheduled = true;
+    window.setTimeout(function () {
+      syncScheduled = false;
+      syncFallbackStyles();
+    }, 0);
+  }
+
+  window.addEventListener("resize", function () {
+    for (var stateIndex = 0; stateIndex < fallbackStates.length; stateIndex++) {
+      restoreDefaultState(fallbackStates[stateIndex], true);
+    }
+    scheduleFallbackSync();
+  }, false);
+  window.addEventListener("load", scheduleFallbackSync, false);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scheduleFallbackSync, false);
+  else scheduleFallbackSync();
+
+  if (window.MutationObserver) {
+    var breakpointObserver = new MutationObserver(scheduleFallbackSync);
+    breakpointObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+      subtree: true
+    });
   }
 })();

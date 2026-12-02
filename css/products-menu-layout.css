@@ -11,6 +11,91 @@
 [data-orig-id="menuu418378"],
 [data-orig-id="menuu418355"] {
   height: auto !important;
-  min-height: 257px !important;
+  min-height: 237px !important;
   overflow: visible !important;
+}
+
+#bp_600 #u418377,
+#bp_600 #menuu418378 {
+  min-height: 205px !important;
+}
+
+#bp_480 #u419381,
+#bp_480 #menuu418355,
+#bp_320 #u419381,
+#bp_320 #menuu418355 {
+  min-height: 159px !important;
+}
+
+a[href="rvcs.html"],
+a[href="https://popupmenu.github.io/"] {
+  margin-bottom: 2px !important;
+}
+
+a[href="https://popupmenu.github.io/"],
+a[href="https://dominionglobalchurchonfire.github.io/"] {
+  width: 120px !important;
+  position: relative !important;
+  padding-bottom: 29px !important;
+}
+
+#bp_600 a[href="https://popupmenu.github.io/"],
+#bp_600 a[href="https://dominionglobalchurchonfire.github.io/"] {
+  width: 90px !important;
+}
+
+#bp_480 a[href="https://popupmenu.github.io/"],
+#bp_480 a[href="https://dominionglobalchurchonfire.github.io/"],
+#bp_320 a[href="https://popupmenu.github.io/"],
+#bp_320 a[href="https://dominionglobalchurchonfire.github.io/"] {
+  width: 70px !important;
+}
+
+a[href="https://popupmenu.github.io/"] .MenuItemLabel,
+a[href="https://dominionglobalchurchonfire.github.io/"] .MenuItemLabel,
+a[href="https://popupmenu.github.io/"] .MenuItemLabel p,
+a[href="https://dominionglobalchurchonfire.github.io/"] .MenuItemLabel p {
+  width: 100% !important;
+  text-align: center !important;
+}
+
+a[href="https://popupmenu.github.io/"] .MenuItemLabel,
+a[href="https://dominionglobalchurchonfire.github.io/"] .MenuItemLabel {
+  position: relative !important;
+  top: 14px !important;
+}
+
+#bp_600 a[href="https://popupmenu.github.io/"],
+#bp_600 a[href="https://dominionglobalchurchonfire.github.io/"] {
+  position: relative !important;
+  padding-bottom: 25px !important;
+}
+
+#bp_600 a[href="https://popupmenu.github.io/"] .MenuItemLabel,
+#bp_600 a[href="https://dominionglobalchurchonfire.github.io/"] .MenuItemLabel {
+  position: relative !important;
+  top: 12px !important;
+}
+
+#bp_480 a[href="https://popupmenu.github.io/"],
+#bp_480 a[href="https://dominionglobalchurchonfire.github.io/"],
+#bp_320 a[href="https://popupmenu.github.io/"],
+#bp_320 a[href="https://dominionglobalchurchonfire.github.io/"] {
+  position: relative !important;
+  padding-bottom: 17px !important;
+}
+
+#bp_480 a[href="https://popupmenu.github.io/"] .MenuItemLabel,
+#bp_480 a[href="https://dominionglobalchurchonfire.github.io/"] .MenuItemLabel,
+#bp_320 a[href="https://popupmenu.github.io/"] .MenuItemLabel,
+#bp_320 a[href="https://dominionglobalchurchonfire.github.io/"] .MenuItemLabel {
+  position: relative !important;
+  top: 8px !important;
+}
+
+a[href="https://popupmenu.github.io/"]:hover,
+a[href="https://dominionglobalchurchonfire.github.io/"]:hover,
+a[href="https://popupmenu.github.io/"]:focus,
+a[href="https://dominionglobalchurchonfire.github.io/"]:focus {
+  background-color: #3c0024 !important;
 }
