@@ -32,6 +32,39 @@
         ["u418434", "u418435", "u418436-4"],
         ["u418437", "u418438", "u418439-4"]
       ]
+    },
+    {
+      originals: [
+        ["u412067", "u412068", "u412069-4"],
+        ["u412074", "u412075", "u412077-4"],
+        ["u412081", "u412084", "u412087-4"]
+      ],
+      additions: [
+        ["u600000", "u600001", "u600002-4"],
+        ["u600003", "u600004", "u600005-4"]
+      ]
+    },
+    {
+      originals: [
+        ["u412051", "u412052", "u412053-4"],
+        ["u412058", "u412059", "u412062-4"],
+        ["u412044", "u412045", "u412046-4"]
+      ],
+      additions: [
+        ["u600010", "u600011", "u600012-4"],
+        ["u600013", "u600014", "u600015-4"]
+      ]
+    },
+    {
+      originals: [
+        ["u412021", "u412022", "u412025-4"],
+        ["u412035", "u412036", "u412037-4"],
+        ["u412028", "u412029", "u412031-4"]
+      ],
+      additions: [
+        ["u600020", "u600021", "u600022-4"],
+        ["u600023", "u600024", "u600025-4"]
+      ]
     }
   ];
 
@@ -181,12 +214,21 @@
   function syncFallbackStyles() {
     for (var groupIndex = 0; groupIndex < itemGroups.length; groupIndex++) {
       var group = itemGroups[groupIndex];
-      var originalIds = group.originals[group.originals.length - 1];
-      var sourceElements = [];
-      for (var sourceIndex = 0; sourceIndex < originalIds.length; sourceIndex++) {
-        sourceElements.push(document.getElementById(originalIds[sourceIndex]));
+      var originalIds = null;
+      var sourceElements = null;
+      for (var originalIndex = group.originals.length - 1; originalIndex >= 0; originalIndex--) {
+        var candidateIds = group.originals[originalIndex];
+        var candidateElements = [];
+        for (var sourceIndex = 0; sourceIndex < candidateIds.length; sourceIndex++) {
+          candidateElements.push(document.getElementById(candidateIds[sourceIndex]));
+        }
+        if (candidateElements.indexOf(null) !== -1) continue;
+        if (candidateElements[1].className.indexOf("MuseMenuActive") !== -1) continue;
+        originalIds = candidateIds;
+        sourceElements = candidateElements;
+        break;
       }
-      if (sourceElements.indexOf(null) !== -1) continue;
+      if (!sourceElements) continue;
 
       for (var additionIndex = 0; additionIndex < group.additions.length; additionIndex++) {
         var newIds = group.additions[additionIndex];

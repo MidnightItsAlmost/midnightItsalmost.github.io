@@ -13,3 +13,4 @@
 - Extended DGCoF's clickable area to the bottom of the dark menu panel at the 600px breakpoint.
 - Tightened the products menu background at 600px and below so it ends close to the DGCoF link.
 - Refreshed the repository website files from the standalone copy, retaining relative internal page and asset paths for live hosting.
+- Added PopUpMenu and DGCoF to the Love Glasses, Electrical Engine, and RVCS menus across all responsive breakpoints, matching each page's existing menu styling and behavior.
