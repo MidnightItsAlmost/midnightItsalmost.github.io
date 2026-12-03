@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Deferred loading of the Love Glasses YouTube embed in each responsive layout until it nears the viewport.
+- Replaced the Love Glasses YouTube video with the new video.
 - Added PopUpMenu and DGCoF links to the products menu; both open in new tabs.
 - Matched the new product links' default, hover, focus, and pressed-state styling to the existing menu items, including a breakpoint-aware fallback.
 - Reduced the products menu's reserved panel height to 237px so its bottom edge aligns with the final link.
